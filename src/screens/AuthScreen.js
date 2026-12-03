@@ -12,6 +12,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase, supabaseConfigWarning } from '../lib/supabase';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
@@ -30,6 +31,7 @@ function displayError(error, fallback) {
 }
 
 export default function AuthScreen({ initialMessage, onAuthenticated }) {
+  const insets = useSafeAreaInsets();
   const [mode, setMode] = useState('login');
   const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
@@ -180,7 +182,13 @@ export default function AuthScreen({ initialMessage, onAuthenticated }) {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          isSignUp && {
+            paddingTop: 20,
+            paddingBottom: Math.max(48, insets.bottom + 24),
+          },
+        ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -218,6 +226,7 @@ export default function AuthScreen({ initialMessage, onAuthenticated }) {
               <>
                 <Field
                   label="Full Name"
+                  compact
                   value={fullName}
                   onChangeText={setFullName}
                   placeholder="Your full name"
@@ -226,6 +235,7 @@ export default function AuthScreen({ initialMessage, onAuthenticated }) {
                 />
                 <Field
                   label="Username"
+                  compact
                   value={username}
                   onChangeText={(value) => setUsername(slugUsername(value))}
                   placeholder="your-username"
@@ -236,6 +246,7 @@ export default function AuthScreen({ initialMessage, onAuthenticated }) {
                 />
                 <Field
                   label="Email"
+                  compact
                   value={email}
                   onChangeText={setEmail}
                   placeholder="you@example.com"
@@ -247,6 +258,7 @@ export default function AuthScreen({ initialMessage, onAuthenticated }) {
                 />
                 <PasswordField
                   label="Password"
+                  compact
                   value={password}
                   onChangeText={setPassword}
                   visible={showPassword}
@@ -257,6 +269,7 @@ export default function AuthScreen({ initialMessage, onAuthenticated }) {
                 />
                 <PasswordField
                   label="Confirm Password"
+                  compact
                   value={confirmPassword}
                   onChangeText={setConfirmPassword}
                   visible={showConfirmPassword}
@@ -270,7 +283,7 @@ export default function AuthScreen({ initialMessage, onAuthenticated }) {
                   accessibilityState={{ checked: acceptedTerms, disabled: isSubmitting }}
                   disabled={isSubmitting}
                   onPress={() => setAcceptedTerms((accepted) => !accepted)}
-                  style={styles.termsRow}
+                  style={[styles.termsRow, styles.compactTermsRow]}
                 >
                   <View style={[styles.checkbox, acceptedTerms && styles.checkboxChecked]}>
                     {acceptedTerms ? <Text style={styles.checkmark}>✓</Text> : null}
@@ -353,31 +366,31 @@ export default function AuthScreen({ initialMessage, onAuthenticated }) {
   );
 }
 
-function Field({ label, ...inputProps }) {
+function Field({ label, compact = false, ...inputProps }) {
   return (
-    <View style={styles.field}>
-      <Text style={styles.fieldLabel}>{label}</Text>
+    <View style={[styles.field, compact && styles.compactField]}>
+      <Text style={[styles.fieldLabel, compact && styles.compactFieldLabel]}>{label}</Text>
       <TextInput
         {...inputProps}
         placeholderTextColor="#70889c"
         selectionColor="#00c6ff"
-        style={styles.input}
+        style={[styles.input, compact && styles.compactInput]}
       />
     </View>
   );
 }
 
-function PasswordField({ label, visible, onToggleVisibility, ...inputProps }) {
+function PasswordField({ label, visible, onToggleVisibility, compact = false, ...inputProps }) {
   return (
-    <View style={styles.field}>
-      <Text style={styles.fieldLabel}>{label}</Text>
-      <View style={styles.passwordBox}>
+    <View style={[styles.field, compact && styles.compactField]}>
+      <Text style={[styles.fieldLabel, compact && styles.compactFieldLabel]}>{label}</Text>
+      <View style={[styles.passwordBox, compact && styles.compactPasswordBox]}>
         <TextInput
           {...inputProps}
           placeholderTextColor="#70889c"
           selectionColor="#00c6ff"
           secureTextEntry={!visible}
-          style={styles.passwordInput}
+          style={[styles.passwordInput, compact && styles.compactPasswordInput]}
         />
         <Pressable
           accessibilityRole="button"
@@ -386,7 +399,7 @@ function PasswordField({ label, visible, onToggleVisibility, ...inputProps }) {
           disabled={inputProps.editable === false}
           hitSlop={10}
           onPress={onToggleVisibility}
-          style={styles.eyeButton}
+          style={[styles.eyeButton, compact && styles.compactEyeButton]}
         >
           <Ionicons
             name={visible ? 'eye-off' : 'eye'}
@@ -437,7 +450,7 @@ const styles = StyleSheet.create({
   signUpHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 25,
+    marginBottom: 18,
   },
   title: {
     color: '#f5faff',
@@ -482,11 +495,17 @@ const styles = StyleSheet.create({
   field: {
     marginBottom: 15,
   },
+  compactField: {
+    marginBottom: 10,
+  },
   fieldLabel: {
     marginBottom: 7,
     color: '#a6bdcc',
     fontSize: 11,
     fontWeight: '600',
+  },
+  compactFieldLabel: {
+    marginBottom: 5,
   },
   input: {
     minHeight: 48,
@@ -498,6 +517,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#040d18',
     fontSize: 14,
   },
+  compactInput: {
+    minHeight: 44,
+    paddingVertical: 8,
+  },
   passwordBox: {
     minHeight: 48,
     flexDirection: 'row',
@@ -507,6 +530,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: '#040d18',
   },
+  compactPasswordBox: {
+    minHeight: 44,
+  },
   passwordInput: {
     flex: 1,
     minHeight: 46,
@@ -515,11 +541,18 @@ const styles = StyleSheet.create({
     color: '#f2f8fc',
     fontSize: 14,
   },
+  compactPasswordInput: {
+    minHeight: 42,
+    paddingVertical: 8,
+  },
   eyeButton: {
     width: 44,
     minHeight: 46,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  compactEyeButton: {
+    minHeight: 42,
   },
   eyeIcon: {
     color: '#8faabd',
@@ -541,6 +574,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 0,
     marginBottom: 17,
+  },
+  compactTermsRow: {
+    marginBottom: 12,
   },
   checkbox: {
     width: 18,

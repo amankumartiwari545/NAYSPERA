@@ -1,17 +1,12 @@
 import './src/utils/nativePreload';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import UpdatePillButton from './src/components/UpdatePillButton';
 import { supabase } from './src/lib/supabase';
 import AuthScreen from './src/screens/AuthScreen';
+import NotificationsScreen from './src/screens/NotificationsScreen';
 import SplashScreen from './src/screens/SplashScreen';
 import { checkForOtaUpdate } from './src/utils/otaUpdater';
 
@@ -120,61 +115,7 @@ export default function App() {
 }
 
 function HomeShell({ user, onLogout }) {
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [logoutError, setLogoutError] = useState('');
-  const username = user.user_metadata?.username;
-  const fullName = user.user_metadata?.full_name;
-
-  const handleLogoutPress = async () => {
-    setIsLoggingOut(true);
-    setLogoutError('');
-    try {
-      setLogoutError(await onLogout());
-    } finally {
-      setIsLoggingOut(false);
-    }
-  };
-
-  return (
-    <View style={styles.homeContainer}>
-      <View style={styles.homeContent}>
-        <View style={styles.homeEyebrowRow}>
-          <View style={styles.onlineDot} />
-          <Text style={styles.homeEyebrow}>NAYSPERA · YOUR SPACE</Text>
-        </View>
-        <Text style={styles.homeTitle}>
-          {fullName ? `Welcome, ${fullName}` : 'Welcome home'}
-        </Text>
-        <Text style={styles.homeSubtitle}>Your account is ready. Make this space yours.</Text>
-
-        <View style={styles.accountCard}>
-          <Text style={styles.cardLabel}>SIGNED IN AS</Text>
-          <Text style={styles.accountEmail}>{user.email || 'Email unavailable'}</Text>
-          {username ? <Text style={styles.accountUsername}>@{username}</Text> : null}
-          <View style={styles.accountDivider} />
-          <Text style={styles.accountFootnote}>SESSION SAVED ON THIS DEVICE</Text>
-        </View>
-
-        <Pressable
-          accessibilityRole="button"
-          disabled={isLoggingOut}
-          onPress={handleLogoutPress}
-          style={({ pressed }) => [
-            styles.logoutButton,
-            pressed && !isLoggingOut && styles.pressed,
-            isLoggingOut && styles.disabled,
-          ]}
-        >
-          {isLoggingOut ? (
-            <ActivityIndicator color="#4de1ff" />
-          ) : (
-            <Text style={styles.logoutText}>Log out</Text>
-          )}
-        </Pressable>
-        {logoutError ? <Text style={styles.logoutError}>{logoutError}</Text> : null}
-      </View>
-    </View>
-  );
+  return <NotificationsScreen user={user} onLogout={onLogout} />;
 }
 
 const styles = StyleSheet.create({
@@ -189,114 +130,5 @@ const styles = StyleSheet.create({
     zIndex: 1,
     alignItems: 'flex-end',
     paddingRight: 14,
-  },
-  homeContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-    backgroundColor: '#04121e',
-  },
-  homeContent: {
-    width: '100%',
-    maxWidth: 430,
-    alignSelf: 'center',
-  },
-  homeEyebrowRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    columnGap: 9,
-  },
-  onlineDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: '#4de1ff',
-    shadowColor: '#4de1ff',
-    shadowOpacity: 0.8,
-    shadowRadius: 7,
-  },
-  homeEyebrow: {
-    color: '#4de1ff',
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 2,
-  },
-  homeTitle: {
-    marginTop: 22,
-    color: '#effaff',
-    fontSize: 30,
-    fontWeight: '700',
-  },
-  homeSubtitle: {
-    marginTop: 9,
-    color: '#91aab8',
-    fontSize: 14,
-    lineHeight: 21,
-  },
-  accountCard: {
-    marginTop: 34,
-    padding: 21,
-    borderWidth: 1,
-    borderColor: 'rgba(77, 225, 255, 0.2)',
-    borderRadius: 20,
-    backgroundColor: '#081b29',
-  },
-  cardLabel: {
-    color: '#7898a8',
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1.8,
-  },
-  accountEmail: {
-    marginTop: 12,
-    color: '#effaff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  accountUsername: {
-    marginTop: 7,
-    color: '#4de1ff',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  accountDivider: {
-    height: 1,
-    marginTop: 20,
-    marginBottom: 14,
-    backgroundColor: 'rgba(133, 188, 208, 0.15)',
-  },
-  accountFootnote: {
-    color: '#65808f',
-    fontSize: 9,
-    fontWeight: '700',
-    letterSpacing: 1.4,
-  },
-  logoutButton: {
-    minHeight: 50,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 17,
-    borderWidth: 1,
-    borderColor: 'rgba(77, 225, 255, 0.4)',
-    borderRadius: 14,
-    backgroundColor: 'rgba(77, 225, 255, 0.07)',
-  },
-  logoutText: {
-    color: '#8deeff',
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  logoutError: {
-    marginTop: 12,
-    color: '#ffb9ab',
-    fontSize: 13,
-    lineHeight: 19,
-    textAlign: 'center',
-  },
-  pressed: {
-    opacity: 0.8,
-  },
-  disabled: {
-    opacity: 0.55,
   },
 });
